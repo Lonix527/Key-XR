@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Key Generator</title>
+<style>
+  :root{
+    --bg:#eaf6ff;       /* very light blue */
+    --card:#ffffff;
+    --accent:#6fb3ff;   /* medium light blue */
+    --accent-2:#4a90e2;
+    --muted:#6b7280;
+    --glass: rgba(255,255,255,0.6);
+    --radius:14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg, var(--bg), #f7fbff 60%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .card{
+    width:420px;
+    max-width:95vw;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow: 0 8px 30px rgba(40,60,80,0.08);
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .header{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:48px;height:48px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+    box-shadow: 0 6px 18px rgba(75,140,255,0.18);
+    transform:translateZ(0);
+  }
+  .title{
+    font-size:18px;
+    font-weight:700;
+    color:#0f1724;
+  }
+  .subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .instructions{
+    margin-top:14px;
+    background: linear-gradient(180deg, rgba(111,179,255,0.06), rgba(74,144,226,0.02));
+    padding:12px;border-radius:10px;border:1px solid rgba(74,144,226,0.06);
+    color:#0f1724;font-size:13px;line-height:1.45;
+  }
+
+  .hint{
+    font-size:13px;color:var(--muted);margin-top:8px;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+
+  .keyBox{
+    margin-top:16px;
+    display:flex;gap:12px;align-items:center;
+  }
+  .display{
+    flex:1;
+    padding:12px 14px;border-radius:10px;
+    background:var(--glass);
+    border:1px solid rgba(70,120,200,0.06);
+    font-family: "Courier New", monospace;
+    font-weight:700;color:#08314a;
+    letter-spacing:1px;font-size:15px;
+    min-height:48px; display:flex;align-items:center;
+    justify-content:center;
+  }
+
+  .buttons{display:flex;gap:8px}
+  button{
+    border:0;padding:10px 12px;border-radius:10px;font-weight:700;
+    cursor:pointer;outline:none;
+  }
+  .btn-primary{
+    background:linear-gradient(180deg,var(--accent),var(--accent-2));
+    color:white;box-shadow:0 8px 20px rgba(74,144,226,0.18);
+  }
+  .btn-outline{
+    background:transparent;border:1px solid rgba(10,30,60,0.06);
+    color:var(--accent-2);
+  }
+  .small{font-size:13px;padding:8px 10px;border-radius:9px}
+
+  .footer{
+    margin-top:14px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;
+  }
+
+  .hint-list{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+  .hint-list li{margin-bottom:6px}
+
+  /* subtle pulse when new key appears */
+  @keyframes pop {
+    0%{transform:scale(.98);opacity:0}
+    60%{transform:scale(1.03);opacity:1}
+    100%{transform:scale(1);opacity:1}
+  }
+  .pop { animation: pop .28s ease; }
+
+  /* responsive */
+  @media (max-width:420px){
+    .card{padding:14px}
+    .title{font-size:16px}
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Key generator panel">
+    <div class="header">
+      <div class="logo">K</div>
+      <div>
+        <div class="title">Key Generator</div>
+        <div class="subtitle">Generate a random access key — easy & quick</div>
+      </div>
+    </div>
+
+    <div class="instructions" id="instructions">
+      <strong>How it works (short):</strong>
+      <div style="margin-top:8px">
+        Press <strong>Get Key</strong> to produce a unique key. The key format is <code>Key_Random-XXXXXXXX</code> where <code>X</code> are random letters and numbers. Use the <em>Copy</em> button to copy it to your clipboard.
+      </div>
+
+      <div class="hint" style="margin-top:10px">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px"></div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:#0f1724">Quick hints</div>
+          <ul class="hint-list">
+            <li>Keys are random — generate multiple times to get a new one.</li>
+            <li>Copy it before closing the page if you need to save it.</li>
+            <li>You can regenerate or lock a key by pressing the Copy or Lock button.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="keyBox" style="gap:10px">
+      <div class="display" id="keyDisplay" aria-live="polite">— No key yet —</div>
+
+      <div class="buttons" style="flex-direction:column">
+        <button class="btn-primary" id="getBtn" title="Generate a random key">Get Key</button>
+        <button class="btn-outline small" id="copyBtn" title="Copy key to clipboard">Copy</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div style="display:flex;flex-direction:column">
+        <div style="font-weight:700;color:#0f1724">Key details</div>
+        <div style="font-size:12px;color:var(--muted)">Length: 8 characters (alphanumeric)</div>
+      </div>
+
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--muted)">Status</div>
+        <div id="status" style="font-size:12px;color:var(--muted)">Waiting</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Utility: random alphanumeric string
+  function randAlnum(len){
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let s = "";
+    for(let i=0;i<len;i++){
+      s += chars.charAt(Math.floor(Math.random()*chars.length));
+    }
+    return s;
+  }
+
+  const getBtn = document.getElementById('getBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const keyDisplay = document.getElementById('keyDisplay');
+  const status = document.getElementById('status');
+
+  let currentKey = "";
+
+  function setStatus(text, short=true){
+    status.textContent = text;
+    if(!short){
+      // small flash
+      status.style.opacity = 0.2;
+      setTimeout(()=> status.style.opacity = 1, 120);
+    }
+  }
+
+  function generateKey(){
+    const payload = randAlnum(8);
+    currentKey = `Key_Random-${payload}`;
+    keyDisplay.textContent = currentKey;
+    keyDisplay.classList.remove('pop');
+    void keyDisplay.offsetWidth; // restart animation
+    keyDisplay.classList.add('pop');
+    setStatus('New key generated', false);
+  }
+
+  async function copyToClipboard(){
+    if(!currentKey){
+      setStatus('No key to copy');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(currentKey);
+      setStatus('Copied to clipboard ✅');
+    } catch (e){
+      // fallback: select text
+      const range = document.createRange();
+      range.selectNodeContents(keyDisplay);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand('copy');
+        setStatus('Copied (fallback) ✅');
+      } catch(err){
+        setStatus('Copy failed — select manually');
+      }
+      sel.removeAllRanges();
+    }
+  }
+
+  // Button actions
+  getBtn.addEventListener('click', generateKey);
+  copyBtn.addEventListener('click', copyToClipboard);
+
+  // keyboard shortcut: G to generate, C to copy
+  document.addEventListener('keydown', e=>{
+    if(e.code === 'KeyG' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault(); generateKey();
+    }
+    if(e.code === 'KeyC' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault(); copyToClipboard();
+    }
+  });
+
+  // Accessibility: show a helpful tooltip on long-press (mobile)
+  let pressTimer;
+  getBtn.addEventListener('touchstart', ()=> {
+    pressTimer = setTimeout(()=> setStatus('Tap to generate a new key'), 700);
+  }, {passive:true});
+  getBtn.addEventListener('touchend', ()=> clearTimeout(pressTimer));
+
+  // initial tiny hint after a second
+  setTimeout(()=> setStatus('Ready — press Get Key'), 900);
+</script>
+</body>
+</html>
